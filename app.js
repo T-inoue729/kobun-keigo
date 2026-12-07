@@ -43,7 +43,7 @@ D.forEach((d,i)=>{
  if(d.from==='作者'){c.push(ARROW('読み手',d.to),ARROW('作者',d.e[0]));}
  else{c.push(ARROW('作者',d.to),ARROW(d.from,d.e[0]));}
  c=uniq(c);
- Q.push({id:'d'+i,t:'dir',p:`${d.s}<div class="sub">「${d.w}」（${KN[d.k]}）の敬意の方向は？</div>`,a:c[0],d:c.slice(1,4),
+ Q.push({id:'d'+i,t:'dir',k:d.k,p:`${d.s}<div class="sub">「${d.w}」（${KN[d.k]}）の敬意の方向は？</div>`,a:c[0],d:c.slice(1,4),
   why:`${KN[d.k]}なので、敬意は<b>${KWHO[d.k]}</b>へ。<br><b>${d.from}</b>から<b>${d.to}</b>への敬意です。`});
 });
 M.forEach((m,i)=>{Q.push({id:'m'+i,t:'mix',p:m.q,a:m.o[m.a],d:m.o.filter((_,j)=>j!==m.a),why:m.why});});
@@ -89,11 +89,38 @@ function show(){
  $('app').innerHTML=`<div class="qh"><button class="back" id="bk1">◀ もどる</button><span>${run.i+1} / ${run.qs.length}</span><span class="tag">${T[q.t].name}</span></div>
  <div class="bar lg"><i style="width:${run.i/run.qs.length*100}%"></i></div>
  <div class="qbox"><div class="qtext">${q.p}</div></div>
- <div class="opts">${run.cur.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>
+ <div id="steps"></div>
+ <button class="big think" id="think">まず自分で答えを考えよう<small>考えたらタップして、選択肢を見る</small></button>
+ <div class="opts" id="opts" hidden>${run.cur.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>
  <div id="fb"></div>`;
+ $('think').onclick=()=>{$('think').hidden=true;$('opts').hidden=false;$('opts').scrollIntoView({block:'nearest',behavior:'smooth'})};
+ if(q.t==='dir')steps(q);
  $('bk1').onclick=()=>{if(confirm('ここまでの結果は保存されます。ホームに戻りますか？'))home()};
  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
  window.scrollTo(0,0);
+}
+/* 敬意の方向は4ステップ（STEP1 読む → STEP2 種類 → STEP3 向く先 → STEP4 だれからだれへ） */
+function steps(q){
+ $('think').hidden=true;
+ const WHO=['動作の為手（する人）','動作の受け手（される人）','聞き手（読み手）'],KI={尊:0,謙:1,丁:2};
+ const defs=[
+  {t:'STEP1　文を読む',p:'下線の敬語に注目しよう。だれが、だれに対する動作・会話かを考える。',btn:'考えたら次へ'},
+  {t:'STEP2　敬語の種類は？',o:['尊敬語','謙譲語','丁寧語'],a:KI[q.k],why:`${KN[q.k]}です。`},
+  {t:'STEP3　敬意はだれに向かう？',o:WHO,a:KI[q.k],why:`${KN[q.k]}は${WHO[KI[q.k]]}に敬意を表します。`}
+ ];
+ let n=0;const box=$('steps');
+ const next=()=>{
+  if(n>=defs.length){$('opts').hidden=false;box.insertAdjacentHTML('beforeend','<div class="stephead">STEP4　だれからだれへの敬意？答えを選ぼう</div>');box.appendChild($('opts'));$('opts').scrollIntoView({block:'nearest',behavior:'smooth'});return}
+  const d=defs[n++];const el=document.createElement('div');el.className='sblock';
+  if(!d.o){el.innerHTML=`<div class="stephead">${d.t}</div><div class="shint">${d.p}</div><button class="big think" style="margin-top:8px">${d.btn}</button>`;
+   el.querySelector('button').onclick=e=>{e.target.hidden=true;next()};}
+  else{el.innerHTML=`<div class="stephead">${d.t}</div><div class="opts">${d.o.map((o,i)=>`<button class="opt" data-j="${i}">${o}</button>`).join('')}</div><div class="shint"></div>`;
+   el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;
+    if(j===d.a){el.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.j===d.a)x.classList.add('ok')});el.querySelector('.shint').innerHTML='○ '+d.why;next()}
+    else{b.disabled=true;b.classList.add('ng');el.querySelector('.shint').textContent='もう一度考えてみよう'}});}
+  box.appendChild(el);el.scrollIntoView({block:'nearest',behavior:'smooth'});
+ };
+ next();
 }
 function answer(i){
  const c=run.cur;if(c.done)return;c.done=true;const q=c.q,ok=c.opts[i]===q.a;

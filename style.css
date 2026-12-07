@@ -49,3 +49,9 @@ textarea{width:100%;font:12px monospace;padding:8px;border:1.5px solid var(--lin
 .rt{margin-top:6px}
 .miss{margin-top:12px;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--card)}
 .miss .qtext{font-size:15px;line-height:1.8}
+.think{width:100%;display:block;background:var(--card);color:var(--acc);border:2px dashed var(--acc);margin-top:6px;line-height:1.5}
+.think small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+[hidden]{display:none!important}
+.stephead{font-weight:900;color:var(--acc);margin:16px 0 6px;font-size:15px}
+.shint{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.7}
+.sblock .opts{gap:6px}
