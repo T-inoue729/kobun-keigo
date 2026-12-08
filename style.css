@@ -55,3 +55,6 @@ textarea{width:100%;font:12px monospace;padding:8px;border:1.5px solid var(--lin
 .stephead{font-weight:900;color:var(--acc);margin:16px 0 6px;font-size:15px}
 .shint{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.7}
 .sblock .opts{gap:6px}
+
+.big small{display:block;font-weight:400;font-size:12px;opacity:.85;margin-top:2px}
+#pend{font-weight:700;color:var(--acc)}

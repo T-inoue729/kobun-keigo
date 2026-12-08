@@ -1,5 +1,5 @@
 // ネット優先（更新がすぐ届く）。取得できないときだけキャッシュを使う。
-const C='kobun-keigo-v3';
+const C='kobun-keigo-v9';
 const FILES=['./','index.html','style.css','data.js','app.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png','icon-32.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

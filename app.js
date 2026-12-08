@@ -62,7 +62,7 @@ function home(){
  <header class="top"><div><h1>古文 敬語ドリル</h1><div class="sub">尊敬語・謙譲語・丁寧語を、クイズで身につける｜日南学園高等学校</div></div>
  <div class="total"><b>${all.m}</b> / ${all.n} 問 習得<div class="bar"><i style="width:${all.m/all.n*100}%"></i></div></div></header>
  <div class="rule"><b>敬意の向き</b>　<span class="pill r1">尊敬語</span>→動作の<b>為手</b>　<span class="pill r2">謙譲語</span>→動作の<b>受け手</b>　<span class="pill r3">丁寧語</span>→<b>聞き手（読み手）</b></div>
- <div class="row2"><button class="big" data-go="all">ぜんぶ混ぜて10問</button><button class="big ghost" data-go="wrong" ${wr?'':'disabled'}>まちがえた問題（${wr}）</button></div>
+ <div class="row2"><button class="big" data-go="all">ぜんぶ混ぜて10問</button><button class="big ghost" data-go="wrong" ${wr?'':'disabled'}>${wr?`復習する<small>まちがえた問題 あと${wr}問（最大10問）</small>`:`復習する<small>復習する問題はありません</small>`}</button></div>
  <h2>種類をえらぶ</h2><div class="grid">${MODES.map(t=>{const s=stat(ofType(t).map(q=>q.id));
   return `<button class="card" data-go="${t}"><span class="ic">${T[t].ic}</span><span class="tx"><b>${T[t].name}</b><small>${T[t].desc}</small>
   <span class="n">${s.m} / ${s.n} 習得</span><span class="bar"><i style="width:${s.m/s.n*100}%"></i></span></span></button>`}).join('')}</div>
@@ -137,8 +137,9 @@ function result(){
  <div class="bar lg"><i style="width:${s/n*100}%"></i></div>
  <p class="sub">${s===n?'全問正解！すばらしい。':s>=n*.7?'よくできました。まちがえた問題をもう一度。':'まずは解説を読んで、もう一度挑戦しましょう。'}</p>
  ${run.miss.length?`<h2>まちがえた問題</h2>${run.miss.map(q=>`<div class="miss"><div class="qtext">${q.p}</div><div class="fb ng"><div>正解：<b>${q.a}</b><br>${q.why}</div></div></div>`).join('')}`:''}
- <div class="row2"><button class="big" id="again">もう10問</button>${run.miss.length?'<button class="big ghost" id="redo">まちがえた問題をやり直す</button>':''}<button class="big ghost" id="hm">ホーム</button></div>`;
- $('again').onclick=()=>start(run.t);$('hm').onclick=home;
+ <p class="sub" id="pend">${(()=>{const w=ofType('wrong').length;return w?`復習待ち：あと${w}問`:'復習待ち：なし'})()}</p>
+<div class="row2">${run.t==='wrong'&&!ofType('wrong').length?'':`<button class="big" id="again">${run.t==='wrong'?'もう一度（次の復習へ）':'もう10問'}</button>`}${run.miss.length?'<button class="big ghost" id="redo">まちがえた問題をやり直す</button>':''}<button class="big ghost" id="hm">ホーム</button></div>`;
+ if($('again'))$('again').onclick=()=>start(run.t);$('hm').onclick=home;
  if($('redo'))$('redo').onclick=()=>{const m=run.miss,t=run.t;run={t,qs:shuf(m),i:0,sc:0,miss:[]};show()};
  window.scrollTo(0,0);
 }
